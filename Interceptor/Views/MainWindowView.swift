@@ -117,7 +117,6 @@ struct MainWindowView: View {
             }
         )
         .onAppear {
-            appDelegate.viewModel = viewModel
             appDelegate.openMainWindowAction = { openWindow(id: "main") }
             appDelegate.openEventsWindowAction = { openWindow(id: "events") }
             viewModel.setMainWindowVisible(true)
@@ -139,7 +138,6 @@ struct MainWindowView: View {
         let badgeColor: Color = eventLog.highestUnreadSeverity == .error ? .red : .orange
 
         return Button {
-            appDelegate.viewModel = viewModel
             appDelegate.openEventsWindowAction = { openWindow(id: "events") }
             appDelegate.showEventsWindow()
         } label: {

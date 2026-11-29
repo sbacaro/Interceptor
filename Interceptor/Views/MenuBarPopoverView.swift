@@ -8,6 +8,7 @@ struct MenuBarPopoverView: View {
     @Bindable var viewModel: AppViewModel
     let appDelegate: AppDelegate
     @Environment(\.openWindow) private var openWindow
+    @Environment(\.dismiss) private var dismiss
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
@@ -71,6 +72,7 @@ struct MenuBarPopoverView: View {
                         viewModel.updater.isBannerDismissed = false
                         appDelegate.openMainWindowAction = { openWindow(id: "main") }
                         appDelegate.showMainWindow(openSettings: false)
+                        dismiss()
                     }
 
                     Divider()
@@ -81,6 +83,7 @@ struct MenuBarPopoverView: View {
                 MenuBarActionRow(title: "Open Interceptor", shortcut: nil) {
                     appDelegate.openMainWindowAction = { openWindow(id: "main") }
                     appDelegate.showMainWindow(openSettings: false)
+                    dismiss()
                 }
 
                 MenuBarActionRow(
@@ -91,11 +94,13 @@ struct MenuBarPopoverView: View {
                 ) {
                     appDelegate.openEventsWindowAction = { openWindow(id: "events") }
                     appDelegate.showEventsWindow()
+                    dismiss()
                 }
 
                 MenuBarActionRow(title: "Settings…", shortcut: "⌘,") {
                     appDelegate.openMainWindowAction = { openWindow(id: "main") }
                     appDelegate.showMainWindow(openSettings: true)
+                    dismiss()
                 }
 
                 Divider()
@@ -110,7 +115,6 @@ struct MenuBarPopoverView: View {
         }
         .frame(width: 300)
         .onAppear {
-            appDelegate.viewModel = viewModel
             appDelegate.openMainWindowAction = { openWindow(id: "main") }
             appDelegate.openEventsWindowAction = { openWindow(id: "events") }
         }

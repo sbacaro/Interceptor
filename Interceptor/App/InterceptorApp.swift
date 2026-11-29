@@ -4,18 +4,20 @@ import SwiftUI
 @main
 struct InterceptorApp: App {
     @NSApplicationDelegateAdaptor(AppDelegate.self) private var appDelegate
-    @State private var viewModel = AppViewModel()
+
+    private var viewModel: AppViewModel {
+        appDelegate.viewModel
+    }
 
     var body: some Scene {
         Window("Interceptor", id: "main") {
             MainWindowView(viewModel: viewModel, appDelegate: appDelegate)
                 .tint(Color("AccentColor"))
-                .onAppear {
-                    appDelegate.viewModel = viewModel
-                }
         }
         .defaultSize(width: 840, height: 500)
         .windowToolbarStyle(.unified(showsTitle: true))
+        .defaultLaunchBehavior(.suppressed)
+        .restorationBehavior(.disabled)
         .commands {
             InterceptorCommands(viewModel: viewModel, appDelegate: appDelegate)
         }
@@ -23,22 +25,17 @@ struct InterceptorApp: App {
         Window("Events", id: "events") {
             EventsWindowView(viewModel: viewModel, appDelegate: appDelegate)
                 .tint(Color("AccentColor"))
-                .onAppear {
-                    appDelegate.viewModel = viewModel
-                }
         }
         .defaultSize(width: 740, height: 420)
         .windowToolbarStyle(.unified(showsTitle: true))
+        .defaultLaunchBehavior(.suppressed)
+        .restorationBehavior(.disabled)
 
         MenuBarExtra {
             MenuBarPopoverView(viewModel: viewModel, appDelegate: appDelegate)
                 .tint(Color("AccentColor"))
         } label: {
-            Label {
-                Text("Interceptor")
-            } icon: {
-                Image(systemName: menuBarSymbolName)
-            }
+            MenuBarStatusLabelView(symbolName: menuBarSymbolName, appDelegate: appDelegate)
         }
         .menuBarExtraStyle(.window)
     }
@@ -63,6 +60,24 @@ struct InterceptorApp: App {
     }
 }
 
+private struct MenuBarStatusLabelView: View {
+    let symbolName: String
+    let appDelegate: AppDelegate
+    @Environment(\.openWindow) private var openWindow
+
+    var body: some View {
+        Label {
+            Text("Interceptor")
+        } icon: {
+            Image(systemName: symbolName)
+        }
+        .onAppear {
+            appDelegate.openMainWindowAction = { openWindow(id: "main") }
+            appDelegate.openEventsWindowAction = { openWindow(id: "events") }
+        }
+    }
+}
+
 /// Native macOS menu bar commands — routes `⌘,` to the in-window Settings sheet and removes unused `Edit` and `View` menus.
 struct InterceptorCommands: Commands {
     @Bindable var viewModel: AppViewModel
@@ -71,13 +86,11 @@ struct InterceptorCommands: Commands {
     var body: some Commands {
         CommandGroup(replacing: .appSettings) {
             Button("Settings…") {
-                appDelegate.viewModel = viewModel
                 appDelegate.showMainWindow(openSettings: true)
             }
             .keyboardShortcut(",", modifiers: .command)
 
             Button("Check for Updates…") {
-                appDelegate.viewModel = viewModel
                 appDelegate.showMainWindow(openSettings: true)
                 viewModel.checkForUpdates()
             }
@@ -137,7 +150,6 @@ struct InterceptorCommands: Commands {
             Divider()
 
             Button("Events") {
-                appDelegate.viewModel = viewModel
                 appDelegate.showEventsWindow()
             }
             .keyboardShortcut("e", modifiers: .command)

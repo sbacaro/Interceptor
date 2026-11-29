@@ -135,7 +135,6 @@ struct EventsWindowView: View {
             }
         )
         .onAppear {
-            appDelegate.viewModel = viewModel
             appDelegate.openEventsWindowAction = { openWindow(id: "events") }
             viewModel.engine.eventLog.isEventsWindowVisible = true
         }
